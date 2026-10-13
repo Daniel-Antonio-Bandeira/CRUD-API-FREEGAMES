@@ -1,6 +1,8 @@
+let jogos =  []
+
 async function carregarFavoritos() {
-    const resposta = await fetch('/favoritos')
-    const favoritos = await resposta.json()
+    const respostaFavoritos = await fetch('/favoritos')
+    const favoritos = await respostaFavoritos.json()
 
     const listaFavoritos = document.getElementById('lista-favoritos')
 
@@ -16,8 +18,6 @@ async function carregarFavoritos() {
             .replace(/"/g, '')                      // Remove aspas restantes
             .trim(); 
 
-        // Se o status for nulo (não definido ainda), mostra um texto padrão
-        const statusTexto = jogo.status ? jogo.status.replace('_', ' ') : 'Sem status';
         const anotacaoTexto = jogo.anotacao ? jogo.anotacao : 'Sem anotação';
 
         // Aqui usamos as propriedades em português exatamente como estão no seu SELECT * do banco
@@ -25,18 +25,18 @@ async function carregarFavoritos() {
             <img src="${urlImagemLimpa}" alt="${jogo.titulo}" loading="lazy">
             <div class="card-corpo">
                 <h2>${jogo.titulo}</h2>
+                <button class="btn-favorito" class="favoritos">>⭐ Favoritar</button>
                 <div class="tags">
                     <span class="tag-publisher">${jogo.publisher}</span>
                     <span class="tag-genre">${jogo.genero}</span>   
                 </div>
-
+                
                 <label class="tag-status">Status
                 <select class="dropdown-um"> 
-                    <span >${statusTexto}</span>
-                    <option value="opcaoA">Quero Jogar</option>
-                    <option value="opcaoB">Jogando</option>
-                    <option value="opcaoC">Zerado</option>
-                    <option value="opcaoD">Platinado</option>
+                    <option value="quero_jogar" ${jogo.status === 'quero_jogar' ? 'selected' : ''}>Quero Jogar</option>
+                    <option value="jogando" ${jogo.status === 'jogando' ? 'selected' : ''}>Jogando</option>
+                    <option value="zerado" ${jogo.status === 'zerado' ? 'selected' : ''}>Zerado</option>
+                    <option value="platinado" ${jogo.status === 'platinado' ? 'selected' : ''}>Platinado</option>
                 </select>
                 </label>
                 
@@ -44,19 +44,19 @@ async function carregarFavoritos() {
                 <textarea class="campo-texto" rows="3">${anotacaoTexto}</textarea>
 
                 <label class="tag-nota">Nota</label>
-                <p>Nota: ${jogo.nota !== null ? jogo.nota : 'N/A'}</p>
                 <select name="dropdownUm" class="dropdown-um">
-                    <option value="0">0</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
+                    <option value="null" ${jogo.nota === null ? 'selected' : ''}>Sem nota</option>
+                    <option value="0" ${jogo.nota === 0 ? 'selected' : ''}>0</option>
+                    <option value="1" ${jogo.nota === 1 ? 'selected' : ''}>1</option>
+                    <option value="2" ${jogo.nota === 2 ? 'selected' : ''}>2</option>
+                    <option value="3" ${jogo.nota === 3 ? 'selected' : ''}>3</option>
+                    <option value="4" ${jogo.nota === 4 ? 'selected' : ''}>4</option>
+                    <option value="5" ${jogo.nota === 5 ? 'selected' : ''}>5</option>
+                    <option value="6" ${jogo.nota === 6 ? 'selected' : ''}>6</option>
+                    <option value="7" ${jogo.nota === 7 ? 'selected' : ''}>7</option>
+                    <option value="8" ${jogo.nota === 8 ? 'selected' : ''}>8</option>
+                    <option value="9" ${jogo.nota === 9 ? 'selected' : ''}>9</option>
+                    <option value="10" ${jogo.nota === 10 ? 'selected' : ''}>10</option>
                 </select>
 
             </div>
@@ -75,12 +75,12 @@ function mostrarSecao(idSecao) {
     document.getElementById(idSecao).classList.remove('esconder')
 }
 
-
+mostrarSecao('secao-jogos')
 
 
 async function carregarJogosApi() {
     const resposta = await fetch('/jogos')
-    const jogos = await resposta.json()
+    jogos = await resposta.json()
 
     const listaJogos = document.getElementById('lista-jogos')
 
@@ -92,6 +92,7 @@ async function carregarJogosApi() {
             <img src="${jogo.thumbnail}" alt="${jogo.title}" loading="lazy">
             <div class="card-corpo">
                 <h2>${jogo.title}</h2>
+                <button class="btn-favorito" class="favoritos" onclick="favoritar(${jogo.id})">⭐ Favoritar</button>
                 <div class="tags">
                     <span class="tag-publisher">${jogo.publisher}</span>
                     <span class="tag-genre">${jogo.genre}</span>
@@ -106,3 +107,14 @@ async function carregarJogosApi() {
 }   
 
 carregarJogosApi()
+
+async function favoritar(jogoId) {
+    const jogosFinder = jogos.find(jogo => jogo.id === jogoId)
+    console.log(jogosFinder)
+
+    fetch('/favoritos/', {
+        method: 'post',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify( jogosFinder )
+    }).then(r => r.json()).then(console.log)
+}
