@@ -1,0 +1,104 @@
+/* Configuração geral do Grid para as duas listas */
+#lista-jogos, #lista-favoritos {
+    list-style: none; /* Remove as bolinhas da lista */
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    font-family: system-ui, -apple-system, sans-serif;
+    margin-top: 20px;
+}
+
+/* O Card (<li>) */
+.card {
+    background-color: #1e293b; /* Fundo escuro estilo gamer */
+    color: #f8fafc;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+.card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.card-corpo {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+/* Container das tags de Gênero, Distribuidora, Status e Anotação */
+.tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tag-publisher, .tag-genre, .tag-status, .tag-anotacao {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.tag-publisher {
+    background-color: #3b82f6; /* Azul */
+}
+
+.tag-genre {
+    background-color: #10b981; /* Verde */
+}
+
+.tag-status {
+    background-color: #f59e0b; /* Amarelo/Laranja para o Status */
+    color: #000;
+}
+
+.tag-anotacao {
+    background-color: #6b7280; /* Cinza para anotações */
+}
+
+.card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+
+/* Regra para ocultar as seções */
+.esconder {
+    display: none !important;
+}
+
+/* Estilização básica dos botões de navegação */
+button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    margin-right: 10px;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background-color: #2563eb;
+}
