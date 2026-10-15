@@ -102,3 +102,30 @@ button {
 button:hover {
     background-color: #2563eb;
 }
+
+
+/*toast*/
+#area-avisos {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 10px;
+    display: none;
+}
+
+.aviso, .aviso-sucesso {
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: #199749;
+    color: #f8fafc;
+}
+
+.aviso-erro {
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: #cc0707;
+    color: #f8fafc;
+}
+

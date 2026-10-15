@@ -1,4 +1,5 @@
 let jogos =  []
+let resetarToast 
 
 async function carregarFavoritos() {
     const respostaFavoritos = await fetch('/favoritos')
@@ -12,7 +13,6 @@ async function carregarFavoritos() {
 
         let urlCrua = jogo.thumbnail ? String(jogo.thumbnail) : '';
 
-        // 2. Limpa variações como 'thumbnail:', 'thumbnail":"', aspas e espaços vazios
         const urlImagemLimpa = urlCrua
             .replace(/^thumbnail["']?:?["']?/, '') // Remove prefixos textuais do início
             .replace(/"/g, '')                      // Remove aspas restantes
@@ -20,12 +20,10 @@ async function carregarFavoritos() {
 
         const anotacaoTexto = jogo.anotacao ? jogo.anotacao : 'Sem anotação';
 
-        // Aqui usamos as propriedades em português exatamente como estão no seu SELECT * do banco
         card.innerHTML = `
             <img src="${urlImagemLimpa}" alt="${jogo.titulo}" loading="lazy">
             <div class="card-corpo">
                 <h2>${jogo.titulo}</h2>
-                <button class="btn-favorito" class="favoritos">>⭐ Favoritar</button>
                 <div class="tags">
                     <span class="tag-publisher">${jogo.publisher}</span>
                     <span class="tag-genre">${jogo.genero}</span>   
@@ -71,7 +69,6 @@ carregarFavoritos()
 function mostrarSecao(idSecao) {
     document.getElementById('secao-jogos').classList.add('esconder')
     document.getElementById('secao-favoritos').classList.add('esconder')
-
     document.getElementById(idSecao).classList.remove('esconder')
 }
 
@@ -92,7 +89,7 @@ async function carregarJogosApi() {
             <img src="${jogo.thumbnail}" alt="${jogo.title}" loading="lazy">
             <div class="card-corpo">
                 <h2>${jogo.title}</h2>
-                <button class="btn-favorito" class="favoritos" onclick="favoritar(${jogo.id})">⭐ Favoritar</button>
+                <button class="btn-favorito favoritos" data-id="${jogo.id}" >⭐ Favoritar</button>
                 <div class="tags">
                     <span class="tag-publisher">${jogo.publisher}</span>
                     <span class="tag-genre">${jogo.genre}</span>
@@ -110,11 +107,67 @@ carregarJogosApi()
 
 async function favoritar(jogoId) {
     const jogosFinder = jogos.find(jogo => jogo.id === jogoId)
-    console.log(jogosFinder)
 
-    fetch('/favoritos/', {
-        method: 'post',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify( jogosFinder )
-    }).then(r => r.json()).then(console.log)
+    const alerta = document.getElementById("area-avisos") //variavel que salva a div do toast
+    const spanAlerta = alerta.querySelector("span")
+
+    function avisoToast() {
+        clearTimeout(resetarToast)
+        resetarToast = setTimeout(() => {  
+        alerta.style.display = "none"  
+    }, 3000)}
+
+    try{
+        const resposta = await fetch('/favoritos/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify( jogosFinder )
+        })//.then(r => r.json()).then(console.log)
+
+        const dados = await resposta.json()
+
+          
+        if(resposta.ok) {
+            alerta.style.display = "block"; 
+            spanAlerta.classList.remove('aviso-erro')
+            spanAlerta.classList.add('aviso-sucesso')
+            spanAlerta.innerText = 'Salvo nos favoritos com sucesso'
+        } else if (resposta.status === 409){
+            alerta.style.display = "block"
+            spanAlerta.classList.remove('aviso-sucesso')
+            spanAlerta.classList.add('aviso-erro')
+            spanAlerta.innerText = dados.erro
+            console.log(dados.erro)
+        } else {
+            alerta.style.display = "block"
+            spanAlerta.classList.remove('aviso-sucesso')
+            spanAlerta.classList.add('aviso-erro')
+            spanAlerta.innerText = 'Erro ao salvar dados'
+            console.log(dados.erro)
+        }
+
+        avisoToast()
+        
+    }catch(error) {
+        console.error(error) 
+        spanAlerta.innerText = "Não foi possível conectar ao servidor."
+        spanAlerta.classList.remove('aviso-sucesso')
+        spanAlerta.classList.add('aviso-erro')
+        alerta.style.display = "block"
+
+            avisoToast()
+        }
+
 }
+
+
+const lista = document.querySelector('#lista-jogos')
+
+lista.addEventListener("click", (evento) => {
+    if(evento.target.classList.contains("btn-favorito")) {
+        favoritar(Number(evento.target.dataset.id))
+       
+    }
+
+
+})

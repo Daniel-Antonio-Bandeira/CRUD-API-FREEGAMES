@@ -75,7 +75,7 @@ app.post('/favoritos', async(req, res) => {
             
         query.run(id, titulo, genero, publisher, data_lancamento, thumbnail)
 
-        res.status(201).json({ mensagem: 'ok' })
+        res.status(201).json({ mensagem: 'Jogo salvo nos favoritos!' })
     }
     catch (erro) {
         if(erro.errcode === 1555) {
