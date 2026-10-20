@@ -1,11 +1,23 @@
 let jogos =  []
 let resetarToast 
+const idsFavoritados = new Set()
+
+async function iniciar() {
+    await carregarJogosApi()
+    carregarFavoritos()
+}
+
+iniciar()
 
 async function carregarFavoritos() {
     const respostaFavoritos = await fetch('/favoritos')
     const favoritos = await respostaFavoritos.json()
 
     const listaFavoritos = document.getElementById('lista-favoritos')
+
+    listaFavoritos.innerHTML = ''
+
+    idsFavoritados.clear
 
     for(const jogo of favoritos) {
         const card = document.createElement('li')
@@ -19,7 +31,7 @@ async function carregarFavoritos() {
             .trim(); 
 
         const anotacaoTexto = jogo.anotacao ? jogo.anotacao : 'Sem anotação';
-
+        idsFavoritados.add(jogo.id)
         card.innerHTML = `
             <img src="${urlImagemLimpa}" alt="${jogo.titulo}" loading="lazy">
             <div class="card-corpo">
@@ -56,7 +68,7 @@ async function carregarFavoritos() {
                     <option value="9" ${jogo.nota === 9 ? 'selected' : ''}>9</option>
                     <option value="10" ${jogo.nota === 10 ? 'selected' : ''}>10</option>
                 </select>
-
+                <button class="btn-remover" data-id="${jogo.id}" >❌ Remover dos favoritos</button>
             </div>
         `
         listaFavoritos.appendChild(card)       
@@ -64,7 +76,6 @@ async function carregarFavoritos() {
     
 }
 
-carregarFavoritos()
 
 function mostrarSecao(idSecao) {
     document.getElementById('secao-jogos').classList.add('esconder')
@@ -103,7 +114,6 @@ async function carregarJogosApi() {
 
 }   
 
-carregarJogosApi()
 
 async function favoritar(jogoId) {
     const jogosFinder = jogos.find(jogo => jogo.id === jogoId)
@@ -132,6 +142,7 @@ async function favoritar(jogoId) {
             spanAlerta.classList.remove('aviso-erro')
             spanAlerta.classList.add('aviso-sucesso')
             spanAlerta.innerText = 'Salvo nos favoritos com sucesso'
+            carregarFavoritos()
         } else if (resposta.status === 409){
             alerta.style.display = "block"
             spanAlerta.classList.remove('aviso-sucesso')
@@ -160,7 +171,6 @@ async function favoritar(jogoId) {
 
 }
 
-
 const lista = document.querySelector('#lista-jogos')
 
 lista.addEventListener("click", (evento) => {
@@ -168,6 +178,72 @@ lista.addEventListener("click", (evento) => {
         favoritar(Number(evento.target.dataset.id))
        
     }
-
-
 })
+
+async function deletarJogo(jogoId) {
+
+    const alerta = document.getElementById("area-avisos") //variavel que salva a div do toast
+    const spanAlerta = alerta.querySelector("span")
+
+    function avisoToast() {
+        clearTimeout(resetarToast)
+        resetarToast = setTimeout(() => {  
+        alerta.style.display = "none"  
+    }, 3000)}
+
+    try{
+        const resposta = await fetch(`/favoritos/${jogoId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+
+        })
+
+        const dados = await resposta.json()
+
+        if(resposta.ok) {
+            alerta.style.display = "block"; 
+            spanAlerta.classList.remove('aviso-erro')
+            spanAlerta.classList.add('aviso-sucesso')
+            spanAlerta.innerText = 'Removido dos favoritos com sucesso'
+            console.log('Jogo removido da lista de favoritos com sucesso')
+            carregarFavoritos()
+
+        }else if (resposta.status === 404){
+            alerta.style.display = "block"
+            spanAlerta.classList.remove('aviso-sucesso')
+            spanAlerta.classList.add('aviso-erro')
+            spanAlerta.innerText = dados.erro
+            console.log(dados.erro)
+
+        } else {
+            alerta.style.display = "block"
+            spanAlerta.classList.remove('aviso-sucesso')
+            spanAlerta.classList.add('aviso-erro')
+            spanAlerta.innerText = 'Erro ao remover jogo, verifique com o admnistrador'
+            console.log(dados.erro)
+
+        }
+        avisoToast()
+        
+    }catch(error) {
+        console.error(error) 
+        spanAlerta.innerText = "Não foi possível conectar ao servidor."
+        spanAlerta.classList.remove('aviso-sucesso')
+        spanAlerta.classList.add('aviso-erro')
+        alerta.style.display = "block"
+    }
+    avisoToast()
+}
+
+
+
+
+const listaFavs = document.querySelector('#lista-favoritos')
+
+listaFavs.addEventListener("click", (evento) => {
+    if(evento.target.classList.contains("btn-remover")) {
+        deletarJogo(Number(evento.target.dataset.id))  
+    }
+})
+
+
