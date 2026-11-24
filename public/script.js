@@ -17,7 +17,7 @@ async function carregarFavoritos() {
 
     listaFavoritos.innerHTML = ''
 
-    idsFavoritados.clear
+    idsFavoritados.clear()
 
     for(const jogo of favoritos) {
         const card = document.createElement('li')
@@ -30,7 +30,7 @@ async function carregarFavoritos() {
             .replace(/"/g, '')                      // Remove aspas restantes
             .trim(); 
 
-        const anotacaoTexto = jogo.anotacao ? jogo.anotacao : 'Sem anotação';
+        const anotacaoTexto = jogo.anotacao ? jogo.anotacao : '';
         idsFavoritados.add(jogo.id)
         card.innerHTML = `
             <img src="${urlImagemLimpa}" alt="${jogo.titulo}" loading="lazy">
@@ -41,35 +41,49 @@ async function carregarFavoritos() {
                     <span class="tag-genre">${jogo.genero}</span>   
                 </div>
                 
-                <label class="tag-status">Status
-                <select class="dropdown-um"> 
-                    <option value="quero_jogar" ${jogo.status === 'quero_jogar' ? 'selected' : ''}>Quero Jogar</option>
-                    <option value="jogando" ${jogo.status === 'jogando' ? 'selected' : ''}>Jogando</option>
-                    <option value="zerado" ${jogo.status === 'zerado' ? 'selected' : ''}>Zerado</option>
-                    <option value="platinado" ${jogo.status === 'platinado' ? 'selected' : ''}>Platinado</option>
-                </select>
-                </label>
-                
-                <label class="tag-anotacao">Anotações</label>
-                <textarea class="campo-texto" rows="3">${anotacaoTexto}</textarea>
+                <div class="area-edicao">
+                    <div class="campo">
+                        <label class="tag-status">Status</label> 
+                        <select class="select-status" disabled> 
+                            <option value="quero_jogar" ${jogo.status === 'quero_jogar' ? 'selected' : ''}>Quero Jogar</option>
+                            <option value="jogando" ${jogo.status === 'jogando' ? 'selected' : ''}>Jogando</option>
+                            <option value="zerado" ${jogo.status === 'zerado' ? 'selected' : ''}>Zerado</option>
+                            <option value="platinado" ${jogo.status === 'platinado' ? 'selected' : ''}>Platinado</option>
+                        </select>
+                    </div>
+                    
+                    <div class="campo">
+                        <label class="tag-anotacao">Anotações</label>
+                        <textarea class="campo-texto" disabled placeholder="Sem anotação" rows="3">${anotacaoTexto}</textarea>
+                    </div>
 
-                <label class="tag-nota">Nota</label>
-                <select name="dropdownUm" class="dropdown-um">
-                    <option value="null" ${jogo.nota === null ? 'selected' : ''}>Sem nota</option>
-                    <option value="0" ${jogo.nota === 0 ? 'selected' : ''}>0</option>
-                    <option value="1" ${jogo.nota === 1 ? 'selected' : ''}>1</option>
-                    <option value="2" ${jogo.nota === 2 ? 'selected' : ''}>2</option>
-                    <option value="3" ${jogo.nota === 3 ? 'selected' : ''}>3</option>
-                    <option value="4" ${jogo.nota === 4 ? 'selected' : ''}>4</option>
-                    <option value="5" ${jogo.nota === 5 ? 'selected' : ''}>5</option>
-                    <option value="6" ${jogo.nota === 6 ? 'selected' : ''}>6</option>
-                    <option value="7" ${jogo.nota === 7 ? 'selected' : ''}>7</option>
-                    <option value="8" ${jogo.nota === 8 ? 'selected' : ''}>8</option>
-                    <option value="9" ${jogo.nota === 9 ? 'selected' : ''}>9</option>
-                    <option value="10" ${jogo.nota === 10 ? 'selected' : ''}>10</option>
-                </select>
+                    <div class="campo">
+                        <label class="tag-nota">Nota</label>
+                        <select name="dropdownUm" disabled class="select-nota">
+                            <option value="null" ${jogo.nota === null ? 'selected' : ''}>Sem nota</option>
+                            <option value="0" ${jogo.nota === 0 ? 'selected' : ''}>0</option>
+                            <option value="1" ${jogo.nota === 1 ? 'selected' : ''}>1</option>
+                            <option value="2" ${jogo.nota === 2 ? 'selected' : ''}>2</option>
+                            <option value="3" ${jogo.nota === 3 ? 'selected' : ''}>3</option>
+                            <option value="4" ${jogo.nota === 4 ? 'selected' : ''}>4</option>
+                            <option value="5" ${jogo.nota === 5 ? 'selected' : ''}>5</option>
+                            <option value="6" ${jogo.nota === 6 ? 'selected' : ''}>6</option>
+                            <option value="7" ${jogo.nota === 7 ? 'selected' : ''}>7</option>
+                            <option value="8" ${jogo.nota === 8 ? 'selected' : ''}>8</option>
+                            <option value="9" ${jogo.nota === 9 ? 'selected' : ''}>9</option>
+                            <option value="10" ${jogo.nota === 10 ? 'selected' : ''}>10</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-salvar esconder" data-id="${jogo.id}">Salvar Alterações</button>
+                </div>
+
+                <button class="btn-editar">✏️ Editar</button>
+                
                 <button class="btn-remover" data-id="${jogo.id}" >❌ Remover dos favoritos</button>
             </div>
+
+            
         `
         listaFavoritos.appendChild(card)       
     }
@@ -195,7 +209,6 @@ async function deletarJogo(jogoId) {
         const resposta = await fetch(`/favoritos/${jogoId}`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
-
         })
 
         const dados = await resposta.json()
@@ -235,7 +248,34 @@ async function deletarJogo(jogoId) {
     avisoToast()
 }
 
+async function editarJogo(jogoId, dadosAtualizados) {
+    const alerta = document.getElementById("area-avisos") //variavel que salva a div do toast
+    const spanAlerta = alerta.querySelector("span")
 
+    function avisoToast() {
+        clearTimeout(resetarToast)
+        resetarToast = setTimeout(() => {  
+        alerta.style.display = "none"  
+    }, 3000)}
+
+    const resposta = await fetch(`/favoritos/${jogoId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dadosAtualizados)
+    })
+
+    
+
+    if(resposta.ok) {
+        alerta.style.display = "block"; 
+        console.log('salvo com suscoes')
+        spanAlerta.classList.remove('aviso-erro')
+        spanAlerta.classList.add('aviso-sucesso')
+        spanAlerta.innerText = 'Removido dos favoritos com sucesso'
+        avisoToast()
+        carregarFavoritos()
+    }
+}
 
 
 const listaFavs = document.querySelector('#lista-favoritos')
@@ -243,7 +283,30 @@ const listaFavs = document.querySelector('#lista-favoritos')
 listaFavs.addEventListener("click", (evento) => {
     if(evento.target.classList.contains("btn-remover")) {
         deletarJogo(Number(evento.target.dataset.id))  
+    } 
+    if(evento.target.classList.contains("btn-editar")) {
+        const card = evento.target.closest('.card')  
+        //destravar os campos de edicao
+        card.querySelector('.select-status').disabled = false
+        card.querySelector('.campo-texto').disabled = false
+        card.querySelector('.select-nota').disabled = false
+        
+        // Mostra o botão Salvar e esconde o botão Editar
+        card.querySelector('.btn-salvar').classList.remove('esconder')
+        evento.target.classList.add('esconder')        
+        
+    }
+    if(evento.target.classList.contains("btn-salvar")) {
+        const card = evento.target.closest('.card')
+        const status = card.querySelector('.select-status').value
+        const anotacao = card.querySelector('.campo-texto').value
+        const notaValor = card.querySelector('.select-nota').value
+        const nota = notaValor === 'null' ? null : Number(notaValor)
+
+        editarJogo(Number(evento.target.dataset.id), { status, anotacao, nota })
     }
 })
+
+
 
 

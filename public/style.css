@@ -7,6 +7,8 @@
     gap: 24px;
     font-family: system-ui, -apple-system, sans-serif;
     margin-top: 20px;
+    align-items: start;
+    cursor: default
 }
 
 /* O Card (<li>) */
@@ -127,5 +129,67 @@ button:hover {
     border-radius: 8px;
     background-color: #cc0707;
     color: #f8fafc;
+}
+
+/* Área de edição dentro do card de favoritos */
+.area-edicao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: #0f172a;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    margin-top: 4px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label {
+    align-self: flex-start;
+}
+
+.select-status,
+.select-nota,
+.campo-texto {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background-color: #1e293b;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.campo-texto {
+    resize: vertical;
+}
+
+/* Ajuste dos botões dentro do card para não terem margem sobrando */
+.card-corpo button {
+    width: 100%;
+    margin-right: 0;
+}
+
+.btn-salvar {
+    background-color: #10b981;
+}
+
+.btn-salvar:hover {
+    background-color: #059669;
+}
+
+.btn-remover {
+    background-color: #ef4444;
+}
+
+.btn-remover:hover {
+    background-color: #dc2626;
 }
 
