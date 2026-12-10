@@ -3,8 +3,9 @@ let resetarToast
 const idsFavoritados = new Set()
 
 async function iniciar() {
+    await carregarFavoritos()
     await carregarJogosApi()
-    carregarFavoritos()
+    
 }
 
 iniciar()
@@ -87,6 +88,7 @@ async function carregarFavoritos() {
         `
         listaFavoritos.appendChild(card)       
     }
+    atualizarBotoesFavoritos()
     
 }
 
@@ -125,6 +127,7 @@ async function carregarJogosApi() {
 
         listaJogos.appendChild(card)
     }
+    atualizarBotoesFavoritos()
 
 }   
 
@@ -183,6 +186,18 @@ async function favoritar(jogoId) {
             avisoToast()
         }
 
+}
+
+function atualizarBotoesFavoritos() {
+    const botoes = document.querySelectorAll('.btn-favorito')
+
+    botoes.forEach(botao => {
+        const id = Number(botao.dataset.id)
+        const jaFavoritado = idsFavoritados.has(id)
+
+        botao.disabled = jaFavoritado
+        botao.textContent = jaFavoritado ? '✅ Já favoritado' : '⭐ Favoritar'
+    })
 }
 
 const lista = document.querySelector('#lista-jogos')

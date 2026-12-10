@@ -80,6 +80,7 @@ app.post('/favoritos', async(req, res) => {
     catch (erro) {
         if(erro.errcode === 1555) {
             return res.status(409).json({ erro: 'Jogo já está nos favoritos' })
+            
         }   
         console.error('Erro inesperado: ', erro)
         res.status(500).json({ erro: 'Erro ao salvar'})
