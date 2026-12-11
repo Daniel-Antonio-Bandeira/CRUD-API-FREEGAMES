@@ -1,0 +1,8 @@
+#Dependencias e pacotes
+node_modules/
+
+# Variáveis de ambiente e segredos
+.env
+
+#banco de dados
+favoritos.db
