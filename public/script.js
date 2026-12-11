@@ -286,7 +286,7 @@ async function editarJogo(jogoId, dadosAtualizados) {
         console.log('salvo com suscoes')
         spanAlerta.classList.remove('aviso-erro')
         spanAlerta.classList.add('aviso-sucesso')
-        spanAlerta.innerText = 'Removido dos favoritos com sucesso'
+        spanAlerta.innerText = 'Editado com sucesso'
         avisoToast()
         carregarFavoritos()
     }
