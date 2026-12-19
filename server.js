@@ -61,7 +61,7 @@ app.post('/favoritos', async(req, res) => {
     }
 
     try{
-        const query = db.prepare(`
+        await db.query(`
             INSERT INTO favoritos
                 (id, 
                 titulo, 
@@ -71,14 +71,17 @@ app.post('/favoritos', async(req, res) => {
                 thumbnail
                 ) 
             VALUES 
-                (?, ?, ?, ?, ?, ?)`)
+                ($1, $2, $3, $4, $5, $6)`,
+
+            [id, titulo, genero, publisher, data_lancamento, thumbnail]
+            )
             
-        query.run(id, titulo, genero, publisher, data_lancamento, thumbnail)
+        
 
         res.status(201).json({ mensagem: 'Jogo salvo nos favoritos!' })
     }
     catch (erro) {
-        if(erro.errcode === 1555) {
+        if(erro.code === '23505') {
             return res.status(409).json({ erro: 'Jogo já está nos favoritos' })
             
         }   
@@ -87,11 +90,10 @@ app.post('/favoritos', async(req, res) => {
     }
 })
 
-app.get('/favoritos', (req, res) => {
+app.get('/favoritos', async(req, res) => {
     try {
-        const query = db.prepare('SELECT * FROM favoritos ORDER BY titulo ASC')
-        const favoritos = query.all()
-        res.json(favoritos)
+        const query = await db.query('SELECT * FROM favoritos ORDER BY titulo ASC')
+        res.json(query.rows)
     } catch (erro) {
         console.error('Erro ao buscar favoritos: ', erro)
         res.status(500).json({ erro: 'Erro ao buscar favoritos' })
