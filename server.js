@@ -185,7 +185,7 @@ app.delete('/favoritos/:id', async(req, res) => {
         }
 
         
-        const deletar = await db.query('DELETE from favoritos WHERE id = $1', [id])
+        await db.query('DELETE from favoritos WHERE id = $1', [id])
 
         console.log(`Jogo removido com sucesso!`)
         res.json({jogo})
