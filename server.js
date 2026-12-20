@@ -117,6 +117,7 @@ app.get('/favoritos/:id', async(req, res) => {
 })
 
 app.patch('/favoritos/:id', async(req, res) => {
+    let client 
     try{
         const id = req.params.id
         const resultado = await db.query(' SELECT * FROM favoritos WHERE id = $1 ', [id])
@@ -131,31 +132,45 @@ app.patch('/favoritos/:id', async(req, res) => {
         //valida se o status existe dentro do array de status validos
         if(status !== undefined && !statusValidos.includes(status)) {
             return res.status(400).json({ erro: 'Insira um status valido! quero_jogar | jogando | zerado | platinado' })
-        }   
+        } 
+        
+        client = await db.connect()
+        await client.query('BEGIN')
 
         //os if's abaixo, verificam se os parametros nao diferentes de undefined, caso sejam ai vao executar a query
         //isso foi feito pois se viesse com algum dos campos sem preencher ele ia recusar
         if(nota !== undefined) {
-            await db.query('UPDATE favoritos SET nota = $1 WHERE id = $2', [nota, id])
+            await client.query('UPDATE favoritos SET nota = $1 WHERE id = $2', [nota, id])
         }
 
         if(status !== undefined) {
-            await db.query('UPDATE favoritos SET status = $1 WHERE id = $2', [status, id])
+            await client.query('UPDATE favoritos SET status = $1 WHERE id = $2', [status, id])
         }
 
         if(anotacao !== undefined) {
-            await db.query('UPDATE favoritos SET anotacao = $1 WHERE id = $2', [anotacao, id])
+            await client.query('UPDATE favoritos SET anotacao = $1 WHERE id = $2', [anotacao, id])
         }
+
+        await client.query('COMMIT')
 
         res.json({id, status, anotacao, nota})
     }
     
     catch(erro) {
+        if(client) {
+            await client.query('ROLLBACK')
+        }
+
         if(erro.code === '23514') {
             return res.status(400).json({ erro: 'Insira um valor valido!' })
         }
         console.error('Erro ao alterar jogo: ', erro)
         res.status(500).json({erro: 'Nenhuma alteração foi feita'})
+
+    }finally{
+        if(client) {
+            client.release()
+        }
     }
 })
 
