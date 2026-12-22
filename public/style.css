@@ -1,3 +1,8 @@
+body {
+    background-color: #211c2f;
+    color: white;
+    font-family: system-ui, -apple-system, sans-serif;
+}
 /* Configuração geral do Grid para as duas listas */
 #lista-jogos, #lista-favoritos {
     list-style: none; /* Remove as bolinhas da lista */
@@ -8,7 +13,7 @@
     font-family: system-ui, -apple-system, sans-serif;
     margin-top: 20px;
     align-items: start;
-    cursor: default
+    cursor: default;
 }
 
 /* O Card (<li>) */
@@ -42,6 +47,7 @@
 
 .card h2 {
     margin: 0;
+    padding-bottom: 40px;
     font-size: 1.25rem;
 }
 

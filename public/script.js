@@ -2,6 +2,27 @@ let jogos =  []
 let resetarToast 
 const idsFavoritados = new Set()
 
+function mostrarToast(mensagem, tipo) {
+    const alerta = document.getElementById("area-avisos") //variavel que salva a div do toast
+    const spanAlerta = alerta.querySelector("span") //variavel que salva os span's
+
+    spanAlerta.innerText = mensagem // coloca o texto recebido no span
+
+    spanAlerta.classList.remove('aviso-sucesso', 'aviso-erro') // limpa as duas classes possiveis
+
+    spanAlerta.classList.add(`aviso-${tipo}`) //adiciona a classe montada a partir do tipo 
+
+    alerta.style.display = "block" //mostra o toast
+
+    clearTimeout(resetarToast)
+    resetarToast = setTimeout(() => {
+        alerta.style.display= "none"
+    }, 3000)
+
+
+
+}
+
 async function iniciar() {
     await carregarFavoritos()
     await carregarJogosApi()
@@ -107,6 +128,7 @@ async function carregarJogosApi() {
     jogos = await resposta.json()
 
     const listaJogos = document.getElementById('lista-jogos')
+    const tituloCarregando = document.getElementById('titulo-carregando')
 
     for(const jogo of jogos) {
         const card = document.createElement('li')
@@ -118,31 +140,23 @@ async function carregarJogosApi() {
                 <h2>${jogo.title}</h2>
                 <button class="btn-favorito favoritos" data-id="${jogo.id}" >⭐ Favoritar</button>
                 <div class="tags">
-                    <span class="tag-publisher">${jogo.publisher}</span>
+                    <span class="tag-publisher">${jogo.platforms}</span>
                     <span class="tag-genre">${jogo.genre}</span>
                 </div>
-                <p>${jogo.short_description}</p>
+                <p>Avaliação geral: ${jogo.rating}</p>
+                <p>Data lançamento: ${jogo.release_date}</p>
             </div>
         `
 
         listaJogos.appendChild(card)
     }
     atualizarBotoesFavoritos()
-
+    tituloCarregando.classList.add('esconder')
 }   
 
 
 async function favoritar(jogoId) {
     const jogosFinder = jogos.find(jogo => jogo.id === jogoId)
-
-    const alerta = document.getElementById("area-avisos") //variavel que salva a div do toast
-    const spanAlerta = alerta.querySelector("span")
-
-    function avisoToast() {
-        clearTimeout(resetarToast)
-        resetarToast = setTimeout(() => {  
-        alerta.style.display = "none"  
-    }, 3000)}
 
     try{
         const resposta = await fetch('/favoritos/', {
@@ -155,37 +169,19 @@ async function favoritar(jogoId) {
 
           
         if(resposta.ok) {
-            alerta.style.display = "block"; 
-            spanAlerta.classList.remove('aviso-erro')
-            spanAlerta.classList.add('aviso-sucesso')
-            spanAlerta.innerText = 'Salvo nos favoritos com sucesso'
+            mostrarToast('Salvo nos favoritos com sucesso', 'sucesso')
             carregarFavoritos()
         } else if (resposta.status === 409){
-            alerta.style.display = "block"
-            spanAlerta.classList.remove('aviso-sucesso')
-            spanAlerta.classList.add('aviso-erro')
-            spanAlerta.innerText = dados.erro
+            mostrarToast(dados.erro, 'erro')
             console.log(dados.erro)
         } else {
-            alerta.style.display = "block"
-            spanAlerta.classList.remove('aviso-sucesso')
-            spanAlerta.classList.add('aviso-erro')
-            spanAlerta.innerText = 'Erro ao salvar dados'
+            mostrarToast(dados.erro || 'Erro ao salvar dados', 'erro')
             console.log(dados.erro)
         }
-
-        avisoToast()
-        
     }catch(error) {
         console.error(error) 
-        spanAlerta.innerText = "Não foi possível conectar ao servidor."
-        spanAlerta.classList.remove('aviso-sucesso')
-        spanAlerta.classList.add('aviso-erro')
-        alerta.style.display = "block"
-
-            avisoToast()
+        mostrarToast("Não foi possível conectar ao servidor.", 'erro')
         }
-
 }
 
 function atualizarBotoesFavoritos() {
@@ -211,15 +207,6 @@ lista.addEventListener("click", (evento) => {
 
 async function deletarJogo(jogoId) {
 
-    const alerta = document.getElementById("area-avisos") //variavel que salva a div do toast
-    const spanAlerta = alerta.querySelector("span")
-
-    function avisoToast() {
-        clearTimeout(resetarToast)
-        resetarToast = setTimeout(() => {  
-        alerta.style.display = "none"  
-    }, 3000)}
-
     try{
         const resposta = await fetch(`/favoritos/${jogoId}`, {
             method: 'DELETE',
@@ -229,65 +216,31 @@ async function deletarJogo(jogoId) {
         const dados = await resposta.json()
 
         if(resposta.ok) {
-            alerta.style.display = "block"; 
-            spanAlerta.classList.remove('aviso-erro')
-            spanAlerta.classList.add('aviso-sucesso')
-            spanAlerta.innerText = 'Removido dos favoritos com sucesso'
-            console.log('Jogo removido da lista de favoritos com sucesso')
+            mostrarToast('Jogo removido da lista de favoritos com sucesso', 'sucesso')
             carregarFavoritos()
-
         }else if (resposta.status === 404){
-            alerta.style.display = "block"
-            spanAlerta.classList.remove('aviso-sucesso')
-            spanAlerta.classList.add('aviso-erro')
-            spanAlerta.innerText = dados.erro
+            mostrarToast(dados.erro, 'erro')
             console.log(dados.erro)
-
         } else {
-            alerta.style.display = "block"
-            spanAlerta.classList.remove('aviso-sucesso')
-            spanAlerta.classList.add('aviso-erro')
-            spanAlerta.innerText = 'Erro ao remover jogo, verifique com o admnistrador'
+            mostrarToast(dados.erro || 'Erro ao remover jogo, verifique com o administrador', 'erro')
             console.log(dados.erro)
-
         }
-        avisoToast()
         
     }catch(error) {
         console.error(error) 
-        spanAlerta.innerText = "Não foi possível conectar ao servidor."
-        spanAlerta.classList.remove('aviso-sucesso')
-        spanAlerta.classList.add('aviso-erro')
-        alerta.style.display = "block"
+        mostrarToast("Não foi possível conectar ao servidor.", 'erro')
     }
-    avisoToast()
 }
 
 async function editarJogo(jogoId, dadosAtualizados) {
-    const alerta = document.getElementById("area-avisos") //variavel que salva a div do toast
-    const spanAlerta = alerta.querySelector("span")
-
-    function avisoToast() {
-        clearTimeout(resetarToast)
-        resetarToast = setTimeout(() => {  
-        alerta.style.display = "none"  
-    }, 3000)}
-
     const resposta = await fetch(`/favoritos/${jogoId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dadosAtualizados)
     })
-
     
-
     if(resposta.ok) {
-        alerta.style.display = "block"; 
-        console.log('salvo com suscoes')
-        spanAlerta.classList.remove('aviso-erro')
-        spanAlerta.classList.add('aviso-sucesso')
-        spanAlerta.innerText = 'Editado com sucesso'
-        avisoToast()
+        mostrarToast('Editado com sucesso', 'sucesso')
         carregarFavoritos()
     }
 }

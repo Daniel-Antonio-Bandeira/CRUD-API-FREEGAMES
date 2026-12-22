@@ -15,8 +15,8 @@ app.get('/sobre', (req, res) => {
 app.get('/jogos', async(req, res) => {
     try {
         //guarda a resposta da api em uma variavel
-        const resposta = await fetch('https://www.freetogame.com/api/games')
-
+        const resposta = await fetch(`https://api.rawg.io/api/games?key=${process.env.RAWG_API_KEY}&page_size=40`)
+        
         //verifica se deu certo a requisição
         if(!resposta.ok) {
             throw new Error('Erro na requisição ' + resposta.status)
@@ -32,8 +32,21 @@ app.get('/jogos', async(req, res) => {
         }     
 
         //converte os dados para JSON
-        const dadosApi = await resposta.json();
-        res.json(dadosApi)
+        const dadosApi = await resposta.json()
+
+        
+        const jogosFormatados = dadosApi.results.map(jogo => ({
+            id: jogo.id,
+            title: jogo.name,
+            thumbnail: jogo.background_image,
+            release_date: jogo.released,
+            genre: jogo.genres.map(g => g.name).join(", "),
+            rating: jogo.rating,
+            metacritic: jogo.metacritic,
+            platforms: jogo.parent_platforms?.map(p => p.platform.name).join(', ') || 'Plataformas não informadas'
+        }))
+
+        res.json(jogosFormatados)
     }
     catch(erro) {
         console.error('Erro ao buscar dados na API', erro)
@@ -52,7 +65,7 @@ app.post('/favoritos', async(req, res) => {
     const id = dadosApi.id
     const titulo = dadosApi.title
     const genero = dadosApi.genre
-    const publisher = dadosApi.publisher
+    const publisher = dadosApi.platforms
     const data_lancamento = dadosApi.release_date
     const thumbnail = dadosApi.thumbnail
 
