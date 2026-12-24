@@ -123,37 +123,68 @@ function mostrarSecao(idSecao) {
 mostrarSecao('secao-jogos')
 
 
-async function carregarJogosApi() {
-    const resposta = await fetch('/jogos')
-    jogos = await resposta.json()
+async function carregarJogosApi(busca = '') {
 
+    const url = busca ? `/jogos?busca=${encodeURIComponent(busca)}` : '/jogos'
     const listaJogos = document.getElementById('lista-jogos')
     const tituloCarregando = document.getElementById('titulo-carregando')
+    
+    tituloCarregando.textContent = busca ? 'Buscando jogos...' : 'Carregando lista...'
+    tituloCarregando.classList.remove('esconder')
 
-    for(const jogo of jogos) {
-        const card = document.createElement('li')
-        card.classList.add('card')
+    try {
+        const resposta = await fetch(url)
+        jogos = await resposta.json()
 
-        card.innerHTML = `
-            <img src="${jogo.thumbnail}" alt="${jogo.title}" loading="lazy">
-            <div class="card-corpo">
-                <h2>${jogo.title}</h2>
-                <button class="btn-favorito favoritos" data-id="${jogo.id}" >⭐ Favoritar</button>
-                <div class="tags">
-                    <span class="tag-publisher">${jogo.platforms}</span>
-                    <span class="tag-genre">${jogo.genre}</span>
+        if(jogos.length === 0) {
+            mostrarToast('Nenhum jogo encontrado', 'erro')
+        }
+
+        listaJogos.innerHTML = ''
+
+        for(const jogo of jogos) {
+            const card = document.createElement('li')
+            card.classList.add('card')
+
+            card.innerHTML = `
+                <img src="${jogo.thumbnail}" alt="${jogo.title}" loading="lazy">
+                <div class="card-corpo">
+                    <h2>${jogo.title}</h2>
+                    <button class="btn-favorito favoritos" data-id="${jogo.id}" >⭐ Favoritar</button>
+                    <div class="tags">
+                        <span class="tag-publisher">${jogo.platforms}</span>
+                        <span class="tag-genre">${jogo.genre}</span>
+                    </div>
+                    <p>Avaliação geral: ${jogo.rating}</p>
+                    <p>Data lançamento: ${jogo.release_date}</p>
                 </div>
-                <p>Avaliação geral: ${jogo.rating}</p>
-                <p>Data lançamento: ${jogo.release_date}</p>
-            </div>
-        `
+            `
 
-        listaJogos.appendChild(card)
+            listaJogos.appendChild(card)
+        }
+        atualizarBotoesFavoritos() 
+    } //fim do try
+    catch(error) {
+        console.error(error)
+        mostrarToast('Não foi possível carregar os jogos, tente novamente mais tarde!', 'erro')
+    } finally {
+        tituloCarregando.classList.add('esconder')
     }
-    atualizarBotoesFavoritos()
-    tituloCarregando.classList.add('esconder')
+    
 }   
 
+document.getElementById('botao-buscar').addEventListener('click', () => {
+    const termo = document.getElementById('input-busca').value.trim()
+    carregarJogosApi(termo)
+}) 
+
+document.getElementById('input-busca').addEventListener("keydown", (event) => {
+    const termo = document.getElementById('input-busca').value.trim()
+    if(event.key === 'Enter') {
+        event.preventDefault()
+        carregarJogosApi(termo) 
+    }
+})
 
 async function favoritar(jogoId) {
     const jogosFinder = jogos.find(jogo => jogo.id === jogoId)

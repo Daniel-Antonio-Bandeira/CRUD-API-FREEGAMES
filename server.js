@@ -14,8 +14,15 @@ app.get('/sobre', (req, res) => {
 
 app.get('/jogos', async(req, res) => {
     try {
+        const busca = req.query.busca
+        let url = `https://api.rawg.io/api/games?key=${process.env.RAWG_API_KEY}&page_size=40`
+
+        if (busca) {
+            url += `&search=${encodeURIComponent(busca)}`
+        }
+
         //guarda a resposta da api em uma variavel
-        const resposta = await fetch(`https://api.rawg.io/api/games?key=${process.env.RAWG_API_KEY}&page_size=40`)
+        const resposta = await fetch(url)
         
         //verifica se deu certo a requisição
         if(!resposta.ok) {
